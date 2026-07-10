@@ -1,0 +1,6 @@
+{
+  "name": "Game Engine",
+  "description": "A general 2D canvas game engine with a game library: a retro-cyberpunk tower defense and a breakout demo built on the shared engine core.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
