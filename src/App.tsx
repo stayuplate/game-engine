@@ -1,8 +1,10 @@
 import { useState, type ComponentType } from 'react';
-import { ChevronRight, Cpu, Gamepad2, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Cpu, Gamepad2, Rocket, ShieldCheck, Worm } from 'lucide-react';
 
 import TowerDefense from './games/tower-defense/TowerDefense';
 import Breakout from './games/breakout/Breakout';
+import Snake from './games/snake/Snake';
+import Asteroids from './games/asteroids/Asteroids';
 
 interface GameEntry {
   id: string;
@@ -30,6 +32,22 @@ const GAMES: GameEntry[] = [
     description: 'Classic breakout in a few hundred lines — the minimal example of a new game built on the engine.',
     Icon: Gamepad2,
     Component: Breakout
+  },
+  {
+    id: 'snake',
+    title: 'GRID SERPENT',
+    tagline: 'GRID ARCADE',
+    description: 'Snake on the engine grid: discrete steps that keep getting faster. Arrows or WASD to steer.',
+    Icon: Worm,
+    Component: Snake
+  },
+  {
+    id: 'asteroids',
+    title: 'VOID DRIFTER',
+    tagline: 'SPACE SHOOTER',
+    description: 'Inertia, screen wrapping and rocks that split — continuous physics with held-key controls.',
+    Icon: Rocket,
+    Component: Asteroids
   }
 ];
 

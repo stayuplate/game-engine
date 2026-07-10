@@ -6,6 +6,8 @@ A small, general-purpose 2D game engine for the browser (TypeScript + Canvas 2D 
 
 - **System Integrity TD** — a retro-cyberpunk tower defense (the flagship game)
 - **Core Breaker** — a classic breakout, kept tiny as the reference for building new games
+- **Grid Serpent** — snake on the engine grid (discrete steps, keyboard steering)
+- **Void Drifter** — an asteroids-style shooter (inertia physics, held-key controls, screen wrapping)
 
 ## Run locally
 
@@ -33,6 +35,7 @@ src/
     render/canvas.ts       #   CanvasRenderer: frame lifecycle, screen shake, shape helpers
     audio/synth.ts         #   Synth: Web-Audio tone synthesizer (no asset files)
     input/keyboard.ts      #   bindKeys: declarative hotkey bindings
+    input/keys.ts          #   KeyTracker: held-key state for continuous controls
     storage/storage.ts     #   JsonStore: safe localStorage JSON wrapper
     react/useGameLoop.ts   #   React hook that drives a tick callback
     index.ts               #   barrel export — games import from '../../engine'
@@ -47,6 +50,8 @@ src/
     breakout/              # game #2: minimal engine example
       sim.ts               #   BreakoutSim
       Breakout.tsx         #   UI shell
+    snake/                 # game #3: grid arcade (discrete time steps)
+    asteroids/             # game #4: continuous physics + held-key input
   App.tsx                  # game launcher / library
   main.tsx
 ```

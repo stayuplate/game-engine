@@ -16,6 +16,7 @@ export { CanvasRenderer, type StrokeFillOptions } from './render/canvas';
 export { Synth, type ToneStep } from './audio/synth';
 
 export { bindKeys, type KeyHandler } from './input/keyboard';
+export { KeyTracker } from './input/keys';
 
 export { JsonStore } from './storage/storage';
 
