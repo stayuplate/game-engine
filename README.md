@@ -1,5 +1,7 @@
 # Game Engine
 
+**▶ Play it live: https://stayuplate.github.io/game-engine/**
+
 A small, general-purpose 2D game engine for the browser (TypeScript + Canvas 2D + React shell), plus a game library built on top of it:
 
 - **System Integrity TD** — a retro-cyberpunk tower defense (the flagship game)

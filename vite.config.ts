@@ -3,8 +3,10 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
   return {
+    // Production builds are served from https://stayuplate.github.io/game-engine/
+    base: mode === 'production' ? '/game-engine/' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
