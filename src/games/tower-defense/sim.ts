@@ -1,4 +1,4 @@
-import { distance, EventEmitter, Grid, GridPath, Scheduler, uid, Vec2 } from '../../engine';
+import { distance, EventEmitter, FloatingTextSystem, Grid, GridPath, ParticleSystem, Scheduler, uid, Vec2 } from '../../engine';
 import {
   ABILITIES,
   BOSS_INTERVAL,
@@ -59,6 +59,8 @@ export class TdSim {
   enemies: Enemy[] = [];
   projectiles: Projectile[] = [];
   effects: EffectVisual[] = [];
+  particles = new ParticleSystem(450);
+  floatingText = new FloatingTextSystem();
 
   /** Bumped whenever the tower list or tower stats change; lets the UI sync cheaply. */
   towersVersion = 0;
@@ -124,6 +126,8 @@ export class TdSim {
 
     this.gold -= def.cost;
     this.updateBeaconBuffs();
+    const placedPos = this.grid.center(col, row);
+    this.particles.ring(placedPos.x, placedPos.y, def.color, 6, this.grid.cellSize * 0.75, 0.3);
     this.events.emit('sound', 'place');
     this.towersVersion++;
     return true;
@@ -174,6 +178,9 @@ export class TdSim {
     }
 
     this.updateBeaconBuffs();
+    const upPos = this.grid.center(tower.col, tower.row);
+    this.particles.burst({ x: upPos.x, y: upPos.y, count: 10, color: ['#ffb454', tower.color], speedMin: 30, speedMax: 90, shape: 'spark' });
+    this.floatingText.spawn({ x: upPos.x, y: upPos.y - 12, text: `LVL ${tower.level}`, color: '#ffb454', size: 11 });
     this.events.emit('sound', 'upgrade');
     this.towersVersion++;
     return true;
@@ -265,6 +272,15 @@ export class TdSim {
           duration: 0.8,
           age: 0
         });
+        this.particles.burst({
+          x: target.x + offsetX,
+          y: target.y,
+          count: 18,
+          color: ['#ffb454', '#ff5f5a', '#fff066'],
+          speedMin: 40,
+          speedMax: 160,
+          shape: 'spark'
+        });
         this.events.emit('shake', 12);
 
         const blastRadiusPx = this.grid.cellSize * cfg.blastRadiusCells;
@@ -317,6 +333,8 @@ export class TdSim {
     this.updateProjectiles(dt);
     this.updateTowers(dt);
     this.updateEffects(dt);
+    this.particles.update(dt);
+    this.floatingText.update(dt);
     this.checkWaveCleared();
   }
 
@@ -408,6 +426,22 @@ export class TdSim {
 
       if (enemy.hp <= 0) {
         this.gold += enemy.reward;
+        this.particles.burst({
+          x: enemy.x,
+          y: enemy.y,
+          count: enemy.type === 'boss' ? 32 : 10,
+          color: [enemy.color, '#ffb454'],
+          speedMin: 35,
+          speedMax: enemy.type === 'boss' ? 180 : 105,
+          shape: 'spark'
+        });
+        this.floatingText.spawn({
+          x: enemy.x,
+          y: enemy.y - 8,
+          text: `+${enemy.reward}g`,
+          color: '#ffb454',
+          size: enemy.type === 'boss' ? 14 : 11
+        });
         this.events.emit('sound', 'enemyDeath');
         if (enemy.splitsInto && enemy.splitCount) splitters.push(enemy);
         return;
@@ -663,6 +697,8 @@ export class TdSim {
       if (enemy.shield < 0) {
         enemy.hp += enemy.shield; // leftover damage carries into hp
         enemy.shield = 0;
+        this.particles.burst({ x: enemy.x, y: enemy.y, count: 10, color: '#38bdf8', speedMin: 40, speedMax: 110, shape: 'spark' });
+        this.floatingText.spawn({ x: enemy.x, y: enemy.y - 14, text: 'SHIELD BREAK', color: '#38bdf8', size: 10 });
         this.events.emit('sound', 'shieldBreak');
       }
     } else {

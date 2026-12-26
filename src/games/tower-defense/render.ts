@@ -98,6 +98,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, sim: TdSim): void {
       ctx.stroke();
     }
   });
+
+  // 7. Engine particles & floating combat text
+  sim.particles.draw(ctx);
+  sim.floatingText.draw(ctx);
 }
 
 function drawPathLine(ctx: CanvasRenderingContext2D, cells: Cell[], cellSize: number, color: string): void {

@@ -2,21 +2,25 @@
 
 **▶ Play it live: https://stayuplate.github.io/game-engine/**
 
-A small, general-purpose 2D game engine for the browser (TypeScript + Canvas 2D + React shell), plus a game library built on top of it:
+A general-purpose 2D game engine for the browser (TypeScript + Canvas 2D + React shell), featuring **16 game-agnostic engine subsystems**, an interactive **Engine Studio**, an in-game **`F3` Telemetry Overlay**, automated unit & headless simulation tests, and a **7-game library** spanning distinct 2D genres:
 
-- **System Integrity TD** — a retro-cyberpunk tower defense (the flagship game)
-- **Core Breaker** — a classic breakout, kept tiny as the reference for building new games
-- **Grid Serpent** — snake on the engine grid (discrete steps, keyboard steering)
-- **Void Drifter** — an asteroids-style shooter (inertia physics, held-key controls, screen wrapping)
+- **Pulse Arena** — twin-stick roguelike arena survivor (`Camera2D`, `SpatialHash`, `PointerTracker`, `SeededRng` module drafts, boss waves)
+- **System Integrity TD** — retro-cyberpunk tower defense (`GridPath`, `Scheduler`, 7 tower classes, 20 waves, `ParticleSystem`, `FloatingTextSystem`)
+- **Circuit Jumper** — precision 5-stage tilemap platformer (`aabbOverlap` tile physics, coyote time, jump buffering, wall-jumps, air-dash crystals, `Camera2D`)
+- **Breach Protocol** — procedural stealth-tactical grid roguelike (`SeededRng` dungeon generation, A* `findPath`, BFS `floodFill`, `raycastGrid` vision cones, EMP stuns)
+- **Void Drifter** — inertia space shooter (`KeyTracker`, Hunter Saucers, Phase Dash, hitstop micro-freezes, starfield, splitting rocks)
+- **Core Breaker** — multi-stage armored breakout (3 stages, multiball/wide/slow/life power-ups, combo multipliers, shatter particles)
+- **Grid Serpent** — smoothly interpolated grid snake (timed Golden Byte pickups, optional edge-wrapping, discrete stepping)
 
 ## Run locally
 
-Prerequisites: Node.js
+Prerequisites: Node.js (v22+ / v24 recommended)
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
 npm run lint     # typecheck (tsc --noEmit)
+npm test         # unit & headless simulation test suite
 npm run build    # production build
 ```
 
@@ -24,68 +28,58 @@ npm run build    # production build
 
 ```
 src/
-  engine/                  # game-agnostic engine core (no game code in here!)
-    core/loop.ts           #   GameLoop: rAF loop with clamped delta time
-    core/events.ts         #   EventEmitter: typed pub/sub
-    core/scheduler.ts      #   Scheduler: sim-time timers (pause with the game)
-    core/ids.ts            #   uid(): entity id generator
-    math/math.ts           #   distance, clamp, lerp, Vec2
-    grid/grid.ts           #   Grid: cell <-> pixel mapping
-    grid/path.ts           #   GridPath: waypoint paths, positionAlong(progress)
-    render/canvas.ts       #   CanvasRenderer: frame lifecycle, screen shake, shape helpers
-    audio/synth.ts         #   Synth: Web-Audio tone synthesizer (no asset files)
-    input/keyboard.ts      #   bindKeys: declarative hotkey bindings
-    input/keys.ts          #   KeyTracker: held-key state for continuous controls
-    storage/storage.ts     #   JsonStore: safe localStorage JSON wrapper
-    react/useGameLoop.ts   #   React hook that drives a tick callback
-    index.ts               #   barrel export — games import from '../../engine'
+  engine/                       # game-agnostic engine core (zero game imports!)
+    core/loop.ts                #   GameLoop: variable/fixed-step rAF, timeScale, hitstop, FPS telemetry
+    core/events.ts              #   EventEmitter: typed pub/sub with on/once/off
+    core/scheduler.ts           #   Scheduler: sim-time one-shot & repeating timers + cancel handles
+    core/pool.ts                #   ObjectPool: zero-GC pooling for high-churn entities
+    core/fsm.ts                 #   StateMachine: typed finite state machine
+    core/tween.ts               #   TweenManager + Easing library (sim-time)
+    core/ids.ts                 #   uid(): entity id generator
+    math/math.ts                #   Vec2 algebra, clamp, lerp, lerpAngle, damp, remap, wrap
+    math/rng.ts                 #   SeededRng (Mulberry32) + string seed hashing
+    physics/collision.ts        #   AABB MTV resolve, Circle-vs-Rect, Segment Raycast, SpatialHash
+    grid/grid.ts                #   Grid: cell <-> pixel mapping, neighbors, manhattan
+    grid/path.ts                #   GridPath: waypoint paths, positionAlong(progress)
+    grid/pathfinding.ts         #   A* findPath(), BFS floodFill(), DDA raycastGrid()
+    render/canvas.ts            #   CanvasRenderer: HiDPI DPR, Camera2D, shake, screen flash, shapes
+    render/camera.ts            #   Camera2D: smooth follow, zoom, bounds clamping, trauma shake, recoil
+    fx/particles.ts             #   ParticleSystem: pooled sparks, explosions, shockwave rings
+    fx/floatingText.ts          #   FloatingTextSystem: rising damage/score/combo popups
+    audio/synth.ts              #   Synth: Web-Audio tones, pitch sweeps, filtered white-noise bursts
+    input/keyboard.ts           #   bindKeys: declarative hotkey bindings
+    input/keys.ts               #   KeyTracker: held + justPressed/justReleased + blur safety
+    input/pointer.ts            #   PointerTracker: logical canvas mouse/touch tracking
+    storage/storage.ts          #   JsonStore: safe localStorage JSON wrapper
+    react/useGameLoop.ts        #   React hook returning loop controls (hitstop, stepOnce, timeScale)
+    __tests__/                  #   Engine unit test suite
+    index.ts                    #   barrel export — games import from '../../engine'
+  components/
+    GameShell.tsx               #   Shared retro-cyberpunk game header, HUD, pause, mute & F3 toggle
+    DebugOverlay.tsx            #   Live F3 engine telemetry HUD (FPS, ms, timeScale, +1F step)
+    EngineStudio.tsx            #   Interactive FX/shake sandbox, procedural Synth pad & module catalog
   games/
-    tower-defense/         # game #1: data-driven tower defense
-      config.ts            #   all tuning data (towers, enemies, waves, economy)
-      types.ts             #   game domain types
-      sim.ts               #   TdSim: the whole simulation, no React/DOM
-      render.ts            #   canvas drawing of the scene
-      paths.ts, sfx.ts, highscores.ts
-      TowerDefense.tsx     #   UI shell: HUD, shop, screens
-    breakout/              # game #2: minimal engine example
-      sim.ts               #   BreakoutSim
-      Breakout.tsx         #   UI shell
-    snake/                 # game #3: grid arcade (discrete time steps)
-    asteroids/             # game #4: continuous physics + held-key input
-  App.tsx                  # game launcher / library
-  main.tsx
+    pulse-arena/                #   Twin-stick roguelike survivor
+    tower-defense/              #   Data-driven tower defense
+    circuit-jumper/             #   Precision 2D tilemap platformer
+    breach-protocol/            #   Procedural A* + raycast stealth roguelike
+    asteroids/                  #   Continuous inertia space shooter
+    breakout/                   #   Multi-stage arcade breakout
+    snake/                      #   Interpolated grid snake
+    __tests__/sims.test.ts      #   Headless simulation tests for all 7 games
+  App.tsx                       #   Engine Hub: filterable game library, live high scores & Engine Studio
 ```
 
 ## Architecture
 
-Each game follows the same pattern:
+Every game follows the same strict headless-simulation pattern:
 
-1. **A sim class** (`sim.ts`) holds all game state and a `update(dt)` method. It knows nothing about React, the DOM, or audio — it communicates outward through a typed `EventEmitter` (`sound`, `shake`, ...).
-2. **A draw function** (`render.ts` or inline) paints the sim onto a canvas via `CanvasRenderer.frame(dt, ctx => ...)`.
-3. **A React component** wires everything together: it creates the sim, subscribes its events to sound/shake, drives it with `useGameLoop`, and mirrors the HUD values into React state once per frame.
-
-```tsx
-const sim = new MySim();
-sim.events.on('sound', name => sfx[name]());
-sim.events.on('shake', i => renderer.shake(i));
-
-useGameLoop(running, dt => {
-  sim.update(dt);
-  renderer.frame(dt, ctx => drawScene(ctx, sim));
-  setScore(sim.score); // mirror HUD state
-});
-```
-
-## Building a new game
-
-1. Create `src/games/<your-game>/` with a `sim.ts` (state + `update(dt)` + events) and a `<YourGame>.tsx` component that accepts an optional `onExit` prop.
-2. Use the engine pieces you need: `Grid`/`GridPath` for tile games, `Synth` for sounds, `JsonStore` for saves, `bindKeys` for hotkeys, `Scheduler` for delayed in-game actions.
-3. Register it in the `GAMES` array in [src/App.tsx](src/App.tsx) — it appears in the launcher.
-
-`src/games/breakout/` is the template to copy: one sim file, one component, ~350 lines total.
+1. **A headless sim class** (`sim.ts`) owns all game state, engine subsystems (`ParticleSystem`, `Camera2D`, `SpatialHash`, `SeededRng`, etc.), and an `update(dt)` method. It never touches React, DOM, or Web Audio directly — it communicates outward via a typed `EventEmitter`, making every game 100% testable in Node (`npm test`).
+2. **A draw function** paints the sim onto a HiDPI canvas via `CanvasRenderer.frame(dt, ctx => ..., sim.camera)`.
+3. **A React component** wrapped in `GameShell` binds inputs (`KeyTracker`, `PointerTracker`, `bindKeys`), hooks events to `Synth` & `CanvasRenderer`, drives the sim with `useGameLoop`, and exposes live metrics via `DebugOverlay` (`F3`).
 
 ## Engine rules
 
 - `src/engine/` must never import from `src/games/` — the dependency arrow only points one way.
-- Game tuning lives in data files (`config.ts`), not in the simulation code.
-- Simulations use the `Scheduler` instead of `setTimeout`, so delayed actions pause and die with the game.
+- Game tuning lives in data files (`config.ts` / `levels.ts`), not buried in rendering code.
+- Simulations use `Scheduler`, `TweenManager`, and `SeededRng` rather than browser timers so everything pauses, steps, and tests deterministically.
